@@ -38,11 +38,6 @@
       border-color: #4dabf7;
       background-color: #2b2b2b;
     }
-    .btn-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
     button {
       width: 100%;
       padding: 8px;
@@ -52,62 +47,25 @@
       border-radius: 6px;
       cursor: pointer;
       color: #fff;
-    }
-    .btn-wiki { background-color: #2b8a3e; }
-    .btn-google { background-color: #1971c2; }
-    #result {
-      margin-top: 10px;
-      padding: 8px;
-      background: #1e1e1e;
-      border-radius: 6px;
-      line-height: 1.4;
-      font-size: 13px;
-      display: none;
+      background-color: #1971c2;
     }
   </style>
 </head>
 <body>
 
-  <h3>Tra Cứu Nhanh</h3>
+  <h3>Tìm Kiếm Google</h3>
   <input type="text" id="keyword" placeholder="Nhập từ khóa..." autofocus>
-
-  <div class="btn-group">
-    <button class="btn-wiki" onclick="searchWiki()">Tra Wikipedia (Tại chỗ)</button>
-    <button class="btn-google" onclick="searchGoogle()">Mở trên Google</button>
-  </div>
-
-  <div id="result"></div>
+  <button onclick="searchGoogle()">Tìm trên Google</button>
 
   <script>
     const input = document.getElementById('keyword');
-    const resultBox = document.getElementById('result');
 
-    // Hỗ trợ nhấn phím Enter / OK trên bàn phím cứng
     input.addEventListener('keypress', function(e) {
       if (e.key === 'Enter') {
-        searchWiki();
+        searchGoogle();
       }
     });
 
-    // Tra cứu tóm tắt trực tiếp ngay trong widget qua API Wikipedia
-    async function searchWiki() {
-      const q = input.value.trim();
-      if (!q) return;
-
-      resultBox.style.display = 'block';
-      resultBox.innerHTML = 'Đang tìm...';
-
-      try {
-        const res = await fetch(`https://vi.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`);
-        if (!res.ok) throw new Error('Không tìm thấy');
-        const data = await res.json();
-        resultBox.innerHTML = `<strong>${data.title}</strong><br><br>${data.extract || 'Không có tóm tắt.'}`;
-      } catch (err) {
-        resultBox.innerHTML = 'Không có bài viết trực tiếp. Hãy bấm "Mở trên Google".';
-      }
-    }
-
-    // Chuyển hướng sang trang tìm kiếm Google
     function searchGoogle() {
       const q = input.value.trim();
       if (!q) return;
