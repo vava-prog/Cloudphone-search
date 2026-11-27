@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tìm kiếm nhanh</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: sans-serif;
+    }
+    body {
+      background-color: #121212;
+      color: #ffffff;
+      padding: 10px;
+      font-size: 14px;
+    }
+    h3 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #4dabf7;
+      font-size: 16px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      font-size: 14px;
+      border: 2px solid #444;
+      border-radius: 6px;
+      background: #222;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    input[type="text"]:focus, button:focus {
+      outline: none;
+      border-color: #4dabf7;
+      background-color: #2b2b2b;
+    }
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    button {
+      width: 100%;
+      padding: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      border: 2px solid transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-wiki { background-color: #2b8a3e; }
+    .btn-google { background-color: #1971c2; }
+    #result {
+      margin-top: 10px;
+      padding: 8px;
+      background: #1e1e1e;
+      border-radius: 6px;
+      line-height: 1.4;
+      font-size: 13px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h3>Tra Cứu Nhanh</h3>
+  <input type="text" id="keyword" placeholder="Nhập từ khóa..." autofocus>
+
+  <div class="btn-group">
+    <button class="btn-wiki" onclick="searchWiki()">Tra Wikipedia (Tại chỗ)</button>
+    <button class="btn-google" onclick="searchGoogle()">Mở trên Google</button>
+  </div>
+
+  <div id="result"></div>
+
+  <script>
+    const input = document.getElementById('keyword');
+    const resultBox = document.getElementById('result');
+
+    // Hỗ trợ nhấn phím Enter / OK trên bàn phím cứng
+    input.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        searchWiki();
+      }
+    });
+
+    // Tra cứu tóm tắt trực tiếp ngay trong widget qua API Wikipedia
+    async function searchWiki() {
+      const q = input.value.trim();
+      if (!q) return;
+
+      resultBox.style.display = 'block';
+      resultBox.innerHTML = 'Đang tìm...';
+
+      try {
+        const res = await fetch(`https://vi.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`);
+        if (!res.ok) throw new Error('Không tìm thấy');
+        const data = await res.json();
+        resultBox.innerHTML = `<strong>${data.title}</strong><br><br>${data.extract || 'Không có tóm tắt.'}`;
+      } catch (err) {
+        resultBox.innerHTML = 'Không có bài viết trực tiếp. Hãy bấm "Mở trên Google".';
+      }
+    }
+
+    // Chuyển hướng sang trang tìm kiếm Google
+    function searchGoogle() {
+      const q = input.value.trim();
+      if (!q) return;
+      window.open(`https://www.google.com/search?q=${encodeURIComponent(q)}`, '_blank');
+    }
+  </script>
+
+</body>
+</html>
